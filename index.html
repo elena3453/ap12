@@ -1,0 +1,152 @@
+html<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Multidisciplinar</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        #quiz-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+        }
+        h1 { color: #2c3e50; margin-bottom: 20px; }
+        .question { font-size: 1.2rem; margin-bottom: 20px; font-weight: bold; }
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        button {
+            padding: 12px;
+            font-size: 1rem;
+            cursor: pointer;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            background-color: #fff;
+            transition: all 0.3s;
+        }
+        button:hover { background-color: #e9ecef; }
+        #next-btn {
+            margin-top: 20px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            display: none;
+        }
+        #next-btn:hover { background-color: #2980b9; }
+        #result { font-size: 1.3rem; font-weight: bold; color: #27ae60; }
+    </style>
+</head>
+<body>
+
+<div id="quiz-container">
+    <h1>Quiz General</h1>
+    <div id="quiz-content">
+        <div id="question-text" class="question"></div>
+        <div id="options-container" class="options"></div>
+        <button id="next-btn" onclick="loadNextQuestion()">Următoarea întrebare</button>
+    </div>
+    <div id="result"></div>
+</div>
+
+<script>
+    const questions = [
+        {
+            q: "Matematică: Care este valoarea numărului 'pi' rotunjită la primele două zecimale?",
+            options: ["3,12", "3,14", "3,16", "3,18"],
+            correct: 1
+        },
+        {
+            q: "Informatică: Ce înseamnă acronimul HTML?",
+            options: ["HyperText Markup Language", "High Tech Multi Language", "Hyperlink Tool Management Line", "Home Tool Markup Language"],
+            correct: 0
+        },
+        {
+            q: "Fizică: Care este unitatea de măsură pentru forță în Sistemul Internațional?",
+            options: ["Watt", "Joule", "Pascal", "Newton"],
+            correct: 3
+        },
+        {
+            q: "Istorie: În ce an a avut loc Marea Unire a României?",
+            options: ["1859", "1877", "1918", "1945"],
+            correct: 2
+        },
+        {
+            q: "Geografie: Care este cel mai lung fluviu din Europa?",
+            options: ["Dunărea", "Volga", "Rin", "Nil"],
+            correct: 1
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    const questionElement = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options-container");
+    const nextButton = document.getElementById("next-btn");
+    const resultElement = document.getElementById("result");
+
+    function loadQuestion() {
+        resetState();
+        let currentQuestion = questions[currentQuestionIndex];
+        questionElement.innerText = currentQuestion.q;
+
+        currentQuestion.options.forEach((option, index) => {
+            const button = document.createElement("button");
+            button.innerText = option;
+            button.onclick = () => selectAnswer(index, button);
+            optionsContainer.appendChild(button);
+        });
+    }
+
+    function resetState() {
+        nextButton.style.display = "none";
+        while (optionsContainer.firstChild) {
+            optionsContainer.removeChild(optionsContainer.firstChild);
+        }
+    }
+
+    function selectAnswer(index, button) {
+        let correct = questions[currentQuestionIndex].correct;
+        if (index === correct) {
+            score++;
+            button.style.backgroundColor = "#2ecc71";
+            button.style.color = "white";
+        } else {
+            button.style.backgroundColor = "#e74c3c";
+            button.style.color = "white";
+        }
+
+        Array.from(optionsContainer.children).forEach(btn => btn.disabled = true);
+        nextButton.style.display = "block";
+    }
+
+    function loadNextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < questions.length) {
+            loadQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        document.getElementById("quiz-content").style.display = "none";
+        resultElement.innerText = `Felicitări! Ai obținut scorul: ${score} din ${questions.length}`;
+    }
+
+    loadQuestion();
+</script>
+
+</body>
+</html>
